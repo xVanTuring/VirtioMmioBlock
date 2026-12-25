@@ -470,7 +470,8 @@ IOReturn NativeVirtioBlock::readSectors(uint64_t sector, uint32_t bytes)
   write32(0x50, 0);
   auto *used = reinterpret_cast<volatile uint16_t *>(queue + 256);
   uint64_t deadline;
-  clock_interval_to_deadline(1000, kMillisecondScale, &deadline);
+  // A busy or sleeping host serves a request late. Giving up takes the disk offline for good, so leave it time.
+  clock_interval_to_deadline(30000, kMillisecondScale, &deadline);
   while (used[1] == usedIndex) {
     if (mach_absolute_time() >= deadline) {
       reset();
